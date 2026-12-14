@@ -1,16 +1,25 @@
-CyberClub 1.0 — запуск из GitHub
+CyberClub 2.0 — запуск из GitHub
 
 Понадобятся Git, JDK 21 и Maven 3.9.x. Откройте PowerShell.
 Если проект ещё не скачан, замените URL_РЕПОЗИТОРИЯ на HTTPS-адрес из Code → HTTPS.
 
-git clone -b feature/task1 URL_РЕПОЗИТОРИЯ CyberClub-1
-cd CyberClub-1
+git clone -b feature/task2 URL_РЕПОЗИТОРИЯ CyberClub-2
+cd CyberClub-2
 
-Если репозиторий уже скачан, откройте его папку и выполните git switch feature/task1.
+Если репозиторий уже скачан, откройте его папку и выполните git switch feature/task2.
 Дальнейшие команды выполняйте в папке с pom.xml.
 
-mvn clean verify
-java -jar target/cyberclub-1.0.0.jar --demo
+Запустите Docker Desktop. Понадобится свободный порт 5432.
+Замените ВАШ_ПАРОЛЬ паролем для локальной базы. При повторном запуске
+используйте тот же пароль. Выполните команды в одном окне PowerShell.
 
-Команда help показывает список действий. Для выхода введите exit.
-Без --demo программа запускается без записей. После выхода данные сбрасываются.
+$env:CYBERCLUB_DB_PASSWORD = 'ВАШ_ПАРОЛЬ'
+docker compose up -d --wait
+mvn clean verify
+java -jar target/cyberclub-2.0.0.jar --demo
+
+Docker Compose запускает PostgreSQL 17. При первом запуске на пустой базе
+--demo добавляет примеры записей. Введите computer list для проверки,
+help для списка команд или exit для выхода.
+
+Чтобы остановить базу с сохранением данных, выполните docker compose down.

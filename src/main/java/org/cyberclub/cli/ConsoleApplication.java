@@ -32,7 +32,7 @@ public final class ConsoleApplication {
     public void run() {
         running = true;
         output.println("=== CyberClub | Управление компьютерным клубом ===");
-        output.println("Введите help для просмотра команд. Данные хранятся до выхода.");
+        output.println("Введите help для просмотра команд. Данные сохраняются в PostgreSQL.");
         while (running) {
             try {
                 String line = input.read("cyberclub> ");
