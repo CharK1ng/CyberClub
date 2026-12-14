@@ -9,9 +9,10 @@ import java.time.temporal.ChronoUnit;
 import java.util.Scanner;
 import org.cyberclub.cli.ConsoleApplication;
 import org.cyberclub.domain.ComputerZone;
-import org.cyberclub.repository.inmemory.InMemoryBookingRepository;
-import org.cyberclub.repository.inmemory.InMemoryComputerRepository;
-import org.cyberclub.repository.inmemory.InMemoryCustomerRepository;
+import org.cyberclub.database.Database;
+import org.cyberclub.repository.jdbc.JdbcBookingRepository;
+import org.cyberclub.repository.jdbc.JdbcComputerRepository;
+import org.cyberclub.repository.jdbc.JdbcCustomerRepository;
 import org.cyberclub.service.BookingService;
 import org.cyberclub.service.ComputerService;
 import org.cyberclub.service.CustomerService;
@@ -20,18 +21,35 @@ public final class Main {
     private Main() { }
 
     public static void main(String[] args) {
+        if (args.length > 1 || (args.length == 1 && !args[0].equals("--demo"))) {
+            System.err.println("Usage: java -jar cyberclub-2.0.0.jar [--demo]");
+            System.exit(2);
+            return;
+        }
+        try {
+            run(args);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.err.println("Ошибка запуска: " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    private static void run(String[] args) {
+        Database database = Database.fromEnvironment();
+        database.initialize();
         Clock clock = Clock.systemDefaultZone();
-        var computerRepository = new InMemoryComputerRepository();
-        var customerRepository = new InMemoryCustomerRepository();
-        var bookingRepository = new InMemoryBookingRepository();
+        var computerRepository = new JdbcComputerRepository(database);
+        var customerRepository = new JdbcCustomerRepository(database);
+        var bookingRepository = new JdbcBookingRepository(database);
         var computers = new ComputerService(computerRepository, bookingRepository, clock);
         var customers = new CustomerService(customerRepository, bookingRepository);
         var bookings = new BookingService(bookingRepository, computerRepository, customerRepository, clock);
         if (args.length == 1 && args[0].equals("--demo")) {
-            seedDemo(computers, customers, bookings, clock);
-        } else if (args.length != 0) {
-            System.err.println("Usage: java -jar cyberclub-1.0.0.jar [--demo]");
-            return;
+            if (computers.list().isEmpty() && customers.list().isEmpty() && bookings.list().isEmpty()) {
+                seedDemo(computers, customers, bookings, clock);
+            } else {
+                System.out.println("Демонстрационные данные не добавлены: база уже содержит записи.");
+            }
         }
         var output = new PrintWriter(System.out, true, StandardCharsets.UTF_8);
         try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
