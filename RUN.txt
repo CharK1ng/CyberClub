@@ -1,0 +1,16 @@
+CyberClub 1.0 — запуск из GitHub
+
+Понадобятся Git, JDK 21 и Maven 3.9.x. Откройте PowerShell.
+Если проект ещё не скачан, замените URL_РЕПОЗИТОРИЯ на HTTPS-адрес из Code → HTTPS.
+
+git clone -b feature/task1 URL_РЕПОЗИТОРИЯ CyberClub-1
+cd CyberClub-1
+
+Если репозиторий уже скачан, откройте его папку и выполните git switch feature/task1.
+Дальнейшие команды выполняйте в папке с pom.xml.
+
+mvn clean verify
+java -jar target/cyberclub-1.0.0.jar --demo
+
+Команда help показывает список действий. Для выхода введите exit.
+Без --demo программа запускается без записей. После выхода данные сбрасываются.
